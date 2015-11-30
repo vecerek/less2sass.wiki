@@ -1,5 +1,3 @@
-# Language differences
-
 This document contains ideas, problems and possible solutions I have come across during my studies of main differences between languages Less and Sass in a categorized manner. Its purpose is to make the differences clear, thus enabling the start of the implementation of the converter. Let’s begin.
 
 ## 1 Variables
