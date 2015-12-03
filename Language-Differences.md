@@ -331,6 +331,7 @@ Parent selector example files:
 ## Misc functions  
 ### color  
 > Parses a color, so a string representing a color becomes a color.
-(Less functions) [http://lesscss.org/functions/#misc-functions-color]  
+((Less functions) [http://lesscss.org/functions/#misc-functions-color]) 
+
 It can be replaced by Sass's `unquote()` function, as it only unquotes the string, that is a valid color. Only difference is that it checks for the validity. If the passed string is not a valid color, an error is thrown at compiling. Question is, whether the converter should also throw an error, or it is the user's competence to check it in advance.
 
