@@ -363,7 +363,7 @@ Example: [Less] (https://github.com/vecerek/less2sass/blob/master/doc/examples/l
 ([Less functions] (http://lesscss.org/functions/#misc-functions-convert))   
 
 _Compatible unit groups:_  
-- lengths: `m`, `cm`, `mm`, `in`, `pt` and `pc`,  
+- length: `m`, `cm`, `mm`, `in`, `pt` and `pc`,  
 - time: `s` and `ms`,  
 - angle: `rad`, `deg`, `grad` and `turn`.  
 
