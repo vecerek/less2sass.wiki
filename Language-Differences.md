@@ -328,7 +328,7 @@ Parent selector example files:
 - Combinatorial explosion: [Less file](https://github.com/vecerek/less2sass/blob/master/doc/examples/less/13_parent_selectors/04_combinatorial_explosion.less) - [Sass file](https://github.com/vecerek/less2sass/blob/master/doc/examples/sass/13_parent_selectors/04_combinatorial_explosion.scss)
 
 # Embedded functions  
-There might be functions in Less, that can't be replicated in Sass with its native built-in functions. In these situations, it will be necessary to use [helper functions] (http://compass-style.org/reference/compass/helpers/) from Compass (it means an additional dependency to the project) or implement a [custom Sass function] (http://sass-lang.com/documentation/Sass/Script/Functions.html#adding_custom_functions).  
+There might be functions in Less, that can't be replicated in Sass with its native built-in functions. In these situations, it will be necessary to use [helper functions] (http://compass-style.org/reference/compass/helpers/) from Compass (it means an additional dependency to the project), implement a [regular function] (http://sass-lang.com/documentation/file.SASS_REFERENCE.html#function_directives) or a [custom Sass function] (http://sass-lang.com/documentation/Sass/Script/Functions.html#adding_custom_functions).  
 ## Misc functions  
 ### color  
 > Parses a color, so a string representing a color becomes a color.
@@ -365,4 +365,4 @@ _Compatible unit groups:_
 - time: `s` and `ms`,  
 - angle: `rad`, `deg`, `grad` and `turn`.  
 
-_SOLUTION:_ Implement a custom Sass function.
+_SOLUTION:_ It is possible to implement a regular Sass function using the available tools of the language to replicate the strict unit conversion in Less. However, the implementation of a custom Sass function should be taken into consideration, as it would be much more effective.  
