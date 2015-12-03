@@ -132,7 +132,7 @@ _PROBLEM:_ Less’ mixins have a very particular behaviour. They can work like a
 _SOLUTION:_ Proper AST analysis is needed to recognize these situations and merge those mixins’ declaration into one single mixin in the conversion process. Inside of this merged mixin an if-elseif-else construction is needed to decide which content shall be output.  
 _EXAMPLE:_ [Less](https://github.com/vecerek/less2sass/blob/master/doc/examples/less/04_parametric_mixins/05_pattern_matching.less) file, [Sass](https://github.com/vecerek/less2sass/blob/master/doc/examples/sass/04_parametric_mixins/05_pattern_matching.scss) file
 
-_*Note: if more mixins with identical names and different number of arguments shall appear in the source less file, a more complex merge in combination with the one described in the section “Mixins with multiple parameters ” should be applied._
+_*Note: if more mixins with identical names and different number of arguments shall appear in the source less file, a more complex merge in combination with the one described in the section [Mixins with multiple parameters] (https://github.com/vecerek/less2sass/wiki/Language-Differences#mixins-with-multiple-parameters) should be applied._
 
 ## 5 Mixins as functions
 _PROBLEM:_ Mixins in Less also copy the variables and nested mixins defined inside them to the caller’s scope. On the other hand, in Sass, there is nothing of this kind.  
