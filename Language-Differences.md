@@ -355,3 +355,14 @@ See solution above.
 See solution above.
 
 ### convert  
+> Convert a number from one unit into another.  
+([Less functions] (http://lesscss.org/functions/#misc-functions-convert))  
+
+I have not found a way it could be implemented with the available Sass functions, since the units passed as parameters must be compatible.  
+_Compatible unit groups:_  
+- lengths: `m`, `cm`, `mm`, `in`, `pt` and `pc`,  
+- time: `s` and `ms`,  
+- angle: `rad`, `deg`, `grad` and `turn`.  
+
+_SOLUTION:_ Implement a custom Sass function.
+
