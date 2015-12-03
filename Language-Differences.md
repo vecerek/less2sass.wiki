@@ -328,10 +328,10 @@ Parent selector example files:
 - Combinatorial explosion: [Less file](https://github.com/vecerek/less2sass/blob/master/doc/examples/less/13_parent_selectors/04_combinatorial_explosion.less) - [Sass file](https://github.com/vecerek/less2sass/blob/master/doc/examples/sass/13_parent_selectors/04_combinatorial_explosion.scss)
 
 # Embedded functions  
+There might be functions in Less, that can't be replicated in Sass with its native built-in functions. In these situations, it will be necessary to implement a [custom Sass function] (http://sass-lang.com/documentation/Sass/Script/Functions.html#adding_custom_functions).  
 ## Misc functions  
 ### color  
 > Parses a color, so a string representing a color becomes a color.
 ([Less functions] (http://lesscss.org/functions/#misc-functions-color)) 
 
 It can be replaced by Sass's `unquote()` function, as it only unquotes the string, that is a valid color. Only difference is that it checks for the validity. If the passed string is not a valid color, an error is thrown at compiling. Question is, whether the converter should also throw an error, or it is the user's competence to check it in advance.
-
