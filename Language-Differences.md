@@ -335,3 +335,23 @@ There might be functions in Less, that can't be replicated in Sass with its nati
 ([Less functions] (http://lesscss.org/functions/#misc-functions-color)) 
 
 It can be replaced by Sass's `unquote()` function, as it only unquotes the string, that is a valid color. Only difference is that it checks for the validity. If the passed string is not a valid color, an error is thrown at compiling. Question is, whether the converter should also throw an error, or it is the user's competence to check it in advance.
+
+### image-size  
+> Gets the image dimensions from a file.  
+([Less functions] (http://lesscss.org/functions/#misc-functions-image-size))
+
+The Less' image functions are a clear example of the situation, where the Compass' [helper functions] (http://compass-style.org/reference/compass/helpers/image-dimensions/) come in handy. Compass has functions like `image-width()` and `image-height()` that can be used to replicate this Less function.
+
+### image-width  
+> Gets the image width from a file.  
+([Less functions] (http://lesscss.org/functions/#misc-functions-image-width))  
+
+See solution above.
+
+### image-height  
+> Gets the image height from a file.  
+([Less functions] (http://lesscss.org/functions/#misc-functions-image-height))  
+
+See solution above.
+
+### convert  
