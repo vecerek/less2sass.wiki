@@ -326,3 +326,11 @@ Parent selector example files:
 - Multiple &s: [Less file1](https://github.com/vecerek/less2sass/blob/master/doc/examples/less/13_parent_selectors/01_multiple_%26.less) - [Sass file1](https://github.com/vecerek/less2sass/blob/master/doc/examples/sass/13_parent_selectors/01_multiple_%26.scss), [Less file2](https://github.com/vecerek/less2sass/blob/master/doc/examples/less/13_parent_selectors/02_multiple_%26_with_ancestor.less) - [Sass file2](https://github.com/vecerek/less2sass/blob/master/doc/examples/sass/13_parent_selectors/02_multiple_%26_with_ancestor.scss)
 - Changing selector order: [Less file](https://github.com/vecerek/less2sass/blob/master/doc/examples/less/13_parent_selectors/03_changing_selector_order.less) - [Sass file](https://github.com/vecerek/less2sass/blob/master/doc/examples/sass/13_parent_selectors/03_changing_selector_order.scss)
 - Combinatorial explosion: [Less file](https://github.com/vecerek/less2sass/blob/master/doc/examples/less/13_parent_selectors/04_combinatorial_explosion.less) - [Sass file](https://github.com/vecerek/less2sass/blob/master/doc/examples/sass/13_parent_selectors/04_combinatorial_explosion.scss)
+
+# Embedded functions  
+## Misc functions  
+### color  
+> Parses a color, so a string representing a color becomes a color.
+(Less functions) [http://lesscss.org/functions/#misc-functions-color]  
+It can be replaced by Sass's `unquote()` function, as it only unquotes the string, that is a valid color. Only difference is that it checks for the validity. If the passed string is not a valid color, an error is thrown at compiling. Question is, whether the converter should also throw an error, or it is the user's competence to check it in advance.
+
