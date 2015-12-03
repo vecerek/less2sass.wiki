@@ -328,7 +328,7 @@ Parent selector example files:
 - Combinatorial explosion: [Less file](https://github.com/vecerek/less2sass/blob/master/doc/examples/less/13_parent_selectors/04_combinatorial_explosion.less) - [Sass file](https://github.com/vecerek/less2sass/blob/master/doc/examples/sass/13_parent_selectors/04_combinatorial_explosion.scss)
 
 # Embedded functions  
-There might be functions in Less, that can't be replicated in Sass with its native built-in functions. In these situations, it will be necessary to implement a [custom Sass function] (http://sass-lang.com/documentation/Sass/Script/Functions.html#adding_custom_functions).  
+There might be functions in Less, that can't be replicated in Sass with its native built-in functions. In these situations, it will be necessary to use [helper functions] (http://compass-style.org/reference/compass/helpers/) from Compass (it means an additional dependency to the project) or implement a [custom Sass function] (http://sass-lang.com/documentation/Sass/Script/Functions.html#adding_custom_functions).  
 ## Misc functions  
 ### color  
 > Parses a color, so a string representing a color becomes a color.
