@@ -309,8 +309,8 @@ The mixin’s `$props` argument should be a list of maps containing several info
 
 1. the CSS property,  
 2. the value to be merged,  
-3. the value’s position - the whole _merge_ merges 2 lists and this parameter determines the value’s order, the accepted positions are _before_ and _after_,  
-5. the separator, which is either _comma_ or _space_
+3. the value’s position - `__l2s__merge` merges 2 lists and this parameter determines the value’s order, the accepted positions are `before` and `after`,  
+5. the separator, which is either `comma` or `space`
 
 The mixin’s `$vals` argument should be a map containing the values to be merged with the passed properties. The map’s keys should be the css properties. I thought, it may be the right choice, as passing same CSS properties wouldn’t make sense, as the latter property would always overwrite the former.  
 See examples: [Less](https://github.com/vecerek/less2sass/blob/master/doc/examples/less/12_merge/01_comma_merge.less) - [Sass](https://github.com/vecerek/less2sass/blob/master/doc/examples/sass/12_merge/01_comma_merge.scss), [Less](https://github.com/vecerek/less2sass/blob/master/doc/examples/less/12_merge/02_space_merge.less) - [Sass](https://github.com/vecerek/less2sass/blob/master/doc/examples/sass/12_merge/02_space_merge.scss)
