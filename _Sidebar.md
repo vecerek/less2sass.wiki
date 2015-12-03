@@ -12,3 +12,5 @@
     11. [Loops] (https://github.com/vecerek/less2sass/wiki/Language-Differences#11-loops)
     12. [Merge] (https://github.com/vecerek/less2sass/wiki/Language-Differences#12-merge)
     13. [Parent Selectors] (https://github.com/vecerek/less2sass/wiki/Language-Differences#13-parent-selectors)
+- [Embedded Functions] (https://github.com/vecerek/less2sass/wiki/Language-Differences#embedded-functions)
+    1. [Misc functions] (https://github.com/vecerek/less2sass/wiki/Language-Differences#misc-functions)
