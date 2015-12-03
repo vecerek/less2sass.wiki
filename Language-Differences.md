@@ -360,9 +360,7 @@ Example: [Less] (https://github.com/vecerek/less2sass/blob/master/doc/examples/l
 
 ### convert  
 > Convert a number from one unit into another.  
-([Less functions] (http://lesscss.org/functions/#misc-functions-convert))  
-
-I have not found a way it could be implemented with the available Sass functions, since the units passed as parameters must be compatible.  
+([Less functions] (http://lesscss.org/functions/#misc-functions-convert))   
 
 _Compatible unit groups:_  
 - lengths: `m`, `cm`, `mm`, `in`, `pt` and `pc`,  
