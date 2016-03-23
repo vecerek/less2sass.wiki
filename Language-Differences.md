@@ -1,6 +1,24 @@
 This document contains ideas, problems and possible solutions I have come across during my studies of main differences between languages Less and Sass in a categorized manner. Its purpose is to make the differences clear, thus enabling the start of the implementation of the converter. Let’s begin.
 
 ## 1 Variables
+### Variable scopes
+There is a slight difference in the variable scopes of Less and Sass. Before Sass v3.4.12, there was no local variable scope. If you changed the variables value e.g. in a ruleset, the change had been propagated right to the global scope. Local changes were global, indeed. After the mentioned release of Sass, it started to handle the variables much like Less. However, there is still a huge difference in handling the variable scopes.
+#### Less' variable scope
+Less uses execution stack, so the interpreter knows exactly, what is a variable's value in a given context. In the beginning of the interpretation, a global execution context is created. Each call of a ruleset, or a mixin creates a new execution context, that is put on the top of the execution stack. If a variable doesn't have a value in the given context, it moves to the outer context - meaning the context one below the current in the execution stack - and look for its value there, repeating this process until it gets to the global execution context. Let's have a look at an example:
+```
+.lazy-eval-scope {
+  width: @var;
+  @a: 9%;
+}
+
+@var: @a;
+@a: 100%;
+
+.scope {
+  width: @var;
+}
+```
+Other thing is, that the variables are passed by reference. It means, that assigning `@a` to `@var` will assign the memory address of the variable `@a` to the variable `@var` instead of its value. In this example, the global execution context(GEC) will keep records of two variables and their values - `@a` will have a value of 100% and `@var` has the value of `@a`'s address in memory. Both selectors create another execution contexts. The first keeps record of `@a` - its value is 9% - and `@var` is not defined here. Having said that, the interpreter will have a look at the next execution context in the execution stack - the GEC. There, it finds out, that the `@var` is linked to `@a`'s memory address and it remembers its current value - 100%. Then it returns to the local execution context and searches for another possible declaration of `@a` and rewrites its value, thus resulting with the value 9%.
 ### Variable interpolation:
 - selectors: OK
 - urls: OK
