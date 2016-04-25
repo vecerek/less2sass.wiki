@@ -82,8 +82,8 @@ _PROBLEM:_ Sass is able to cope with these kind of selectors, thus it would crea
 _SOLUTION:_ In the AST transformation process, the extends using interpolated selectors should be omitted.
 
 - Selector interpolation:
-    + _PROBLEM:_ In Sass, this process works a bit different, than in Less. Sass can’t interpolate selectors starting with (#) ids and (.) classes.
-    + _SOLUTION:_ save the selector without the leading character (# or .) and put it in front of the interpolation itself.
+    + _PROBLEM:_ In Sass, this process works a bit different, than in Less. Sass can’t store class identifiers in its variables.
+    + _SOLUTION:_ rewrite the variable to use the unquote function containing the stringified class identier.
 
 ### Scoping / Extend inside @media
 _PROBLEMS:_  
