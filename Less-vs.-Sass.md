@@ -725,12 +725,8 @@ $my-option: true;
 
 ## Loops
 
-Loops in Less are achieved through recursively called guarded mixins as shown in Example \ref{lst_compare:sass_loops}. This behavior can be also reproduced in Sass using the *@if* control directive as demonstrated in Example \ref{lst_compare:sass_loops}.
+Loops in Less are achieved through recursively called guarded mixins as shown in Example 1.44. This behavior can be also reproduced in Sass using the *@if* control directive as demonstrated in Example 1.45.
 
-\noindent
-\begin{minipage}{\linewidth}
-\lstinputlisting[style=bottom, language=Less, caption={Less: Loops}, label={lst_compare:less_loops}]{examples/differences/loops.less}
-\end{minipage}
 ```less
 .generate-columns(4);
 
@@ -741,11 +737,8 @@ Loops in Less are achieved through recursively called guarded mixins as shown in
   .generate-columns(@n, (@i + 1));
 }
 ```
+<p style="text-align: center;">Example 1.44. Less: Loops</p>
 
-\noindent
-\begin{minipage}{\linewidth}
-\lstinputlisting[style=top, language=SCSS, caption={Sass: Loops}, label={lst_compare:sass_loops}]{examples/differences/loops.scss}
-\end{minipage}
 ```scss
 @mixin generate-columns($n, $i: 1) {
   @if $i <= $n {
@@ -758,26 +751,65 @@ Loops in Less are achieved through recursively called guarded mixins as shown in
 
 @include generate-columns(4);
 ```
+<p style="text-align: center;">Example 1.45. Sass: Loops</p>
 
-\subsection{Merge}
-This feature is unique to Less. I have not found a~solution, that could express such a~feature using the existing language constructs of Sass, despite of the fact that Sass possesses a~wide range of built-in functions for list manipulation.
+## Merge
 
-\subsection{Parent Selector}
-Parent selector reference is available in both languages. They work absolutely the same way with one exception. Sass is unable to use multiple parent selector references joined by an~empty string (\verb|&&|) --- shown in Example \ref{lst_compare:less_parent_selector}. The solution is to create a~``placeholder variable'', which stores the value of the parent selector and use its interpolated form instead. It can be seen in Example \ref{lst_compare:sass_parent_selector}.\\\\
+This feature is unique to Less. We have not found a solution, that could express such a feature using the existing language constructs of Sass, despite of the fact that Sass possesses a wide range of built-in functions for list manipulation.
 
-\noindent
-\begin{minipage}{\linewidth}
-\begin{multicols}{2}
-\lstinputlisting[style=input,framexbottommargin=18pt, language=Less, caption={Less: Parent selector}, label={lst_compare:less_parent_selector}]{examples/differences/parent_selector.less}
-\columnbreak
-\lstinputlisting[style=input, language=SCSS, caption={Sass: Parent selector}, label={lst_compare:sass_parent_selector}]{examples/differences/parent_selector.scss}
-\end{multicols}
-\end{minipage}
+## Parent Selector
 
-\subsection{JavaScript Evaluation}
+Parent selector reference is available in both languages. They work absolutely the same way with one exception. Sass is unable to use multiple parent selector references joined by an empty string (`&&`) - shown in Example 1.46. The solution is to create a "placeholder variable", which stores the value of the parent selector and use its interpolated form instead. It can be seen in Example 1.47.
+
+```less
+.link {
+  & + & {
+    color: red;
+  }
+  & & {
+    color: green;
+  }
+  && {
+    color: blue;
+  }
+  &, &ish {
+    color: cyan;
+  }
+}
+```
+<p style="text-align: center;">Example 1.46. Less: Parent selector</p>
+
+```scss
+.link {
+  $__l2s__parent: &;
+  & + & {
+    color: red;
+  }
+  & & {
+    color: green;
+  }
+  &#{$__l2s__parent} {
+    color: blue;
+  }
+  &, &ish {
+    color: cyan;
+  }
+}
+```
+<p style="text-align: center;">Example 1.47. Sass: Parent selector</p>
+
+## JavaScript Evaluation
+
 Sass is not able to evaluate JavaScript, at all. Hence, the JavaScript code has to be evaluated by the converter and the returned value must be output in the generated Sass code, instead. The equivalent Sass representation of Example \ref{lst_less:javascript_evaluation} can be seen in Example \ref{lst_compare:sass_javascript_evaluation}.
+
+```less
+@var: `"hello world".toUpperCase() + '!'`;
+```
 
 \noindent
 \begin{minipage}{\linewidth}
 \lstinputlisting[style=input, language=SCSS, caption={Sass: Parent selector}, label={lst_compare:sass_javascript_evaluation}]{examples/differences/javascript_evaluation.scss}
 \end{minipage}
+```scss
+$var: "HELLO WORLD!";
+```
