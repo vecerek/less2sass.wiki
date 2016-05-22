@@ -662,60 +662,102 @@ Another difference is, that while in Less it is possible to define mixins inside
 ```
 <p style="text-align: center;">Example 1.41. Sass: Passing content block</p>
 
-\subsection{Import Directive}
-Both stylesheet generators implement the \verb|@import| directive for importing other files that are either CSS or another dynamic stylesheet. However, there are certain restrictions in Sass regarding this feature.
+## Import Directive
+
+Both stylesheet generators implement the `@import` directive for importing other files that are either CSS or another dynamic stylesheet. However, there are certain restrictions in Sass regarding this feature.
 
 The imported file will be compiled as CSS, if:
-\begin{itemize}
-\item its extension is \emph{.css},
-\item the filename begins with \emph{http://},
-\item the filename is a~\emph{url()},
-\item the \verb|@import| has any media queries.
-\end{itemize}
 
-If none of the above conditions are met and the extension is \emph{.scss} or \emph{.sass}, then the named Sass or SCSS file will be imported. If there is no extension, Sass will try to find a~file with that name and one of the sass extensions and import it. If the extension is any other, than \emph{.css}, \emph{.scss} or \emph{.sass}, Sass will not be able to read it, even if it contains valid Sass code. However, Less treats those files as if they were valid Less files and will try to compile them. To solve the difference, the converter will have to append a~\emph{.scss} or \emph{.sass} extension to those filenames.
+- its extension is *.css*,
+- the filename begins with *http://*,
+- the filename is a *url()*,
+- the `@import` has any media queries.
 
-\subsubsection{Import options}
+If none of the above conditions are met and the extension is *.scss* or *.sass*, then the named Sass or SCSS file will be imported. If there is no extension, Sass will try to find a file with that name and one of the sass extensions and import it. If the extension is any other, than *.css*, *.scss* or *.sass*, Sass will not be able to read it, even if it contains valid Sass code. However, Less treats those files as if they were valid Less files and will try to compile them. To solve the difference, the converter will have to append a *.scss* or *.sass* extension to those filenames.
+
+### Import options
+
 Less implements the following options that modify the behaviour of the @import directive:
-\begin{itemize}
-\item \textbf{reference} Compiles a~Less file but does not include it into the final output.
-\item \textbf{inline} Includes the source file in the output without processing it.
-\item \textbf{less}  Treats the import as a~Less file regardless its extension.
-\item \textbf{css} Treats the import as a~CSS file regardless its extension.
-\item \textbf{once} Includes the file only once (default behaviour).
-\item \textbf{multiple} Includes the file even if it had been previously imported.
-\item \textbf{optional} Continues in compilation if the file is not found.
-\end{itemize}
 
-More than one keyword per \verb|@import| is allowed in Less. However, Sass natively supports only the options \emph{once} and \emph{reference}, where the former is the default behaviour, too. The latter option can be achieved by using Sass \verb|partials|. All the other options cannot be reproduced in a~Sass. However, the converter may manipulate the imported file extensions in order to achieve same results. The converter may even omit the \verb|@import| directives containing the \emph{optional} keyword if the file being imported cannot be found.
+- **reference** Compiles a Less file but does not include it into the final output.
+- **inline** Includes the source file in the output without processing it.
+- **less**  Treats the import as a Less file regardless its extension.
+- **css** Treats the import as a CSS file regardless its extension.
+- **once** Includes the file only once (default behaviour).
+- **multiple** Includes the file even if it had been previously imported.
+- **optional** Continues in compilation if the file is not found.
 
-There is no known way to reproduce the funcionality of the \emph{inline} option in Sass.
+More than one keyword per `@import` is allowed in Less. However, Sass natively supports only the options *once* and *reference*, where the former is the default behaviour, too. The latter option can be achieved by using Sass `partials`. All the other options cannot be reproduced in a Sass. However, the converter may manipulate the imported file extensions in order to achieve same results. The converter may even omit the `@import` directives containing the *optional* keyword if the file being imported cannot be found.
 
-\subsection{CSS Guards}
-Guards can be also applied to CSS selectors in Less. The Sass representation of these guards is an~enclosing \emph{@if} directive. However, if the guard is appended to a~base-level rule containing the parent-selector-referencing character (\verb|&|), Sass should omit that selector and enclose only its child rules as shown in Example \ref{lst_compare:less_css_guard_parent} and \ref{lst_compare:sass_css_guard_parent}.\\
+There is no known way to reproduce the funcionality of the *inline* option in Sass.
 
-\vspace{1em}
-\noindent
-\begin{minipage}{\linewidth}
-\begin{multicols}{2}
-\lstinputlisting[style=input,belowskip=0em, language=Less, caption={Less: CSS guard}, label={lst_compare:less_css_guard_parent}]{examples/differences/css_guards.less}
-\columnbreak
-\lstinputlisting[style=input,belowskip=0em, language=SCSS, caption={Sass: CSS guard}, label={lst_compare:sass_css_guard_parent}]{examples/differences/css_guards.scss}
-\end{multicols}
-\end{minipage}
+## CSS Guards
 
-\subsection{Loops}
-Loops in Less are achieved through recursively called guarded mixins as shown in Example \ref{lst_compare:sass_loops}. This behavior can be also reproduced in Sass using the \emph{@if} control directive as demonstrated in Example \ref{lst_compare:sass_loops}.
+Guards can be also applied to CSS selectors in Less. The Sass representation of these guards is an enclosing *@if* directive. However, if the guard is appended to a base-level rule containing the parent-selector-referencing character (`&`), Sass should omit that selector and enclose only its child rules as shown in Example 1.42 and 1.43.
+
+```less
+@my-option: true;
+
+& when (@my-option = true) {
+  button {
+    color: white;
+  }
+  a {
+    color: blue;
+  }
+}
+```
+<p style="text-align: center;">Example 1.42. Less: CSS guard</p>
+
+```scss
+$my-option: true;
+
+@if $my-option == true {
+  button {
+    color: white;
+  }
+  a {
+    color: blue;
+  }
+}
+```
+<p style="text-align: center;">Example 1.43. Sass: CSS guard</p>
+
+## Loops
+
+Loops in Less are achieved through recursively called guarded mixins as shown in Example \ref{lst_compare:sass_loops}. This behavior can be also reproduced in Sass using the *@if* control directive as demonstrated in Example \ref{lst_compare:sass_loops}.
 
 \noindent
 \begin{minipage}{\linewidth}
 \lstinputlisting[style=bottom, language=Less, caption={Less: Loops}, label={lst_compare:less_loops}]{examples/differences/loops.less}
 \end{minipage}
+```less
+.generate-columns(4);
+
+.generate-columns(@n, @i: 1) when (@i =< @n) {
+  .column-@{i} {
+    width: (@i * 100% / @n);
+  }
+  .generate-columns(@n, (@i + 1));
+}
+```
 
 \noindent
 \begin{minipage}{\linewidth}
 \lstinputlisting[style=top, language=SCSS, caption={Sass: Loops}, label={lst_compare:sass_loops}]{examples/differences/loops.scss}
 \end{minipage}
+```scss
+@mixin generate-columns($n, $i: 1) {
+  @if $i <= $n {
+    .column-#{$i} {
+      width: ($i * 100% / $n);
+    }
+    @include generate-columns($n, ($i + 1));
+  }
+}
+
+@include generate-columns(4);
+```
 
 \subsection{Merge}
 This feature is unique to Less. I have not found a~solution, that could express such a~feature using the existing language constructs of Sass, despite of the fact that Sass possesses a~wide range of built-in functions for list manipulation.
