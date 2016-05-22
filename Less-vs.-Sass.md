@@ -303,175 +303,364 @@ In Less, extend can take an optional parameter --- the keyword "all". When it is
 
 Sass implements the selector duplication detection feature. When merging selectors, *@extend* is smart enough to avoid unnecessary duplication, i.e. `.seriousError.seriousError` gets translated to `.seriousError`. In addition, it will not produce selectors that cannot match anything, like `#main#footer`. On the other hand, Less has no duplication detection implemented. Despite the possibly different CSS being generated because of the lack of duplication detection, the equivalence of the stylesheet generators is unaffected.
 
-\subsection{Mixins}
-There is a~significant difference in the syntax of mixins as language constructs. In Less, all selectors are implicitly perceived as mixin definitions. On the contrary, Sass defines its own syntax for defining mixins.
+## Mixins
 
-Another syntax-related difference can be found in the set of allowed characters regarding the mixin names. In Less, any selector can be used as the name for a~mixin. However, Sass does not allow non-alphanumeric characters, except the \verb|_| (underscore), in its mixin identifiers. In addition, the identifier cannot start with a~digit.
+There is a significant difference in the syntax of mixins as language constructs. In Less, all selectors are implicitly perceived as mixin definitions. On the contrary, Sass defines its own syntax for defining mixins.
 
-\subsubsection{Scoping}
+Another syntax-related difference can be found in the set of allowed characters regarding the mixin names. In Less, any selector can be used as the name for a mixin. However, Sass does not allow non-alphanumeric characters, except the `_` (underscore), in its mixin identifiers. In addition, the identifier cannot start with a digit.
+
+### Scoping
+
 The most significant semantic difference is in the scoping. In Less, the mixin definitions with the same identifier do not override each other. Actually, Less applies all the matching mixins of the caller scope. If none are defined, it will search the outer (parent) scopes until it finds at least one matching mixin and applies all the matching mixins of that scope.
 
-However, Sass does not implement such a~behaviour. We have identified two approaches in terms of finding a~conversion method for this difference:
-\begin{description}
-\item [Fusion] This approach merges all the matched mixin definitions into a~single definition that will be applied upon calling the mixin.
-\item [Enumeration] Enumeration converts each of the matched definitions into an~individual mixin definition and instead of calling only one mixin, all the created mixins will be called in the order Less would execute them. However, the naming of the mixins should be reasonably resolved, i.e. by appending a~serial number to them.
-\end{description}
-\noindent
-Both the aforementioned approaches will be used in order to not only provide an~equal but also a~readable and user-friendly Sass representation of the mixin features.
+However, Sass does not implement such a~behaviour. We have identified two approaches in terms of finding a conversion method for this difference:
 
-\paragraph{Access to variables}
-Another difference to be solved is the handling of locally undefined variables. If a~variable is undefined in the local scope of the mixin, both stylesheet generators will start to look for the value in the parent scope moving towards the global execution context. If the value cannot be found, Sass throws an~error announcing that the variable is not defined. However, Less does not stop there. It will also take a~look at the caller scope.
+- **Fusion** This approach merges all the matched mixin definitions into a single definition that will be applied upon calling the mixin.
+- **Enumeration** Enumeration converts each of the matched definitions into an individual mixin definition and instead of calling only one mixin, all the created mixins will be called in the order Less would execute them. However, the naming of the mixins should be reasonably resolved, i.e. by appending a serial number to them.
+
+Both the aforementioned approaches will be used in order to not only provide an equal but also a readable and user-friendly Sass representation of the mixin features.
+
+**Access to variables** Another difference to be solved is the handling of locally undefined variables. If a variable is undefined in the local scope of the mixin, both stylesheet generators will start to look for the value in the parent scope moving towards the global execution context. If the value cannot be found, Sass throws an error announcing that the variable is not defined. However, Less does not stop there. It will also take a look at the caller scope.
 
 To solve this difference, there are two cases that need to be further investigated:
-\begin{enumerate}
-\item The variable is defined in one of the parent scopes of the mixin declaration.
-\item The variable is defined in the caller scope or one of its parent scopes.
-\end{enumerate}
 
-In the first case, no action has to be taken, since both Less and Sass apply the same default behaviour and will take the value of the variable found in one of the parent scopes as shown in Example \ref{lst_compare:less_mixin_var_access_1} and \ref{lst_compare:sass_mixin_var_access_1}.
+1. The variable is defined in one of the parent scopes of the mixin declaration.
+2. The variable is defined in the caller scope or one of its parent scopes.
 
-In the second case, the parameter list of the mixin should be extended by the locally undefined variable. When calling this mixin, the missing variable should be passed along with the other parameters as demonstrated in Example \ref{lst_compare:less_mixin_var_access_2} and \ref{lst_compare:sass_mixin_var_access_2}. This method will be used in conjunction either with \textbf{fusion} or \textbf{enumeration} whenever the conditions of this case are met.\\
+In the first case, no action has to be taken, since both Less and Sass apply the same default behaviour and will take the value of the variable found in one of the parent scopes as shown in Example 1.19 and 1.20.
 
-\noindent
-\begin{minipage}{\linewidth}
-\begin{multicols}{2}
-\lstinputlisting[style=top, language=Less, caption={Less: Parent scope variable}, label={lst_compare:less_mixin_var_access_1}]{examples/differences/mixin_local_undefined_1.less}
-\columnbreak
-\lstinputlisting[style=top, language=SCSS, caption={Sass: Parent scope variable}, label={lst_compare:sass_mixin_var_access_1}]{examples/differences/mixin_local_undefined_1.scss}
-\end{multicols}
+```less
+@x: 1;
+.mixin() {
+  z-index: @x; // x = 1
+}
+#namespace {
+  .mixin();
+}
+```
+<p style="text-align: center;">Example 1.19. Less: Parent scope variable</p>
+
+```scss
+$x: 1;
+@mixin __class__mixin() {
+  z-index: $x;
+}
+#namespace {
+  @include __class__mixin();
+}
+```
+<p style="text-align: center;">Example 1.20. Sass: Parent scope variable</p>
+
+In the second case, the parameter list of the mixin should be extended by the locally undefined variable. When calling this mixin, the missing variable should be passed along with the other parameters as demonstrated in Example 1.21 and 1.22. This method will be used in conjunction either with **fusion** or **enumeration** whenever the conditions of this case are met.
+
+```less
+.a(@a) {
+  z-index: @x;
+}
+#namespace {
+  @x: 1;
+  .a("val");
+}
+```
+<p style="text-align: center;">Example 1.21. Less: Caller scope variable</p>
+
+```scss
+@mixin __class__a($a, $x) {
+  z-index: $x;
+}
+#namespace {
+  $x: 1;
+  @include __class__a("val", $x: $x);
+}
+```
+<p style="text-align: center;">Example 1.22. Sass: Caller scope variable</p>
+
+### Selectors as mixins
+
+In case of selectors as mixins, **fusion** will be applied. The name of the created mixin should be properly sanitized based on the regulations set by the parser of Sass. The conversion of this feature is shown in Example 1.23 and 1.24.
+
+```less
+.a {
+  // body
+}
+.a() {
+  // different body
+}
+.class {
+  .a()
+}
+```
+<p style="text-align: center;">Example 1.23. Less: Selector as mixin</p>
+
+```scss
+@mixin __class__a {
+  // body of .a selector
+  // body of .a() mixin
+}
+.a {
+  // body
+}
+.class {
+  @include __class__a;
+}
+```
+<p style="text-align: center;">Example 1.24. Sass: Selector as mixin</p>
+
+### Namespaces
+
+Selectors in Less can behave like mixins and they can also be nested. Hence, Less offers a~way to organize the defined mixins using the *namespacing* feature. Sass cannot organize its mixin definitions in such means. The solution is to copy the mixin definition and place it outside the namespace. The identifier of the copied mixin should reflect the namespacing structure as shown in Example 1.25 and 1.26.
+
 \end{minipage}
+```less
+#outer {
+  .inner {
+    color: red;
+  }
+}
+.c {
+  #outer > .inner;
+}
+```
+<p style="text-align: center;">Example 1.25. Less: Namespacing</p>
 
-\noindent
-\begin{minipage}{\linewidth}
-\begin{multicols}{2}
-\lstinputlisting[style=output,framexbottommargin=18pt, language=Less, caption={Less: Caller scope variable}, label={lst_compare:less_mixin_var_access_2}]{examples/differences/mixin_local_undefined_2.less}
-\columnbreak
-\lstinputlisting[style=output,language=SCSS, caption={Sass: Caller scope variable}, label={lst_compare:sass_mixin_var_access_2}]{examples/differences/mixin_local_undefined_2.scss}
-\end{multicols}
-\end{minipage}
+```scss
+@mixin __id__outer__class__inner {
+  // the body of the namespaced mixin
+}
+#outer {
+  .inner {
+    //body
+  }
+}
+.c {
+  @include __id__outer__class__inner;
+}
+```
+<p style="text-align: center;">Example 1.26. Sass: Namespacing</p>
 
-\subsubsection{Selectors as mixins}
-In case of selectors as mixins, \textbf{fusion} will be applied. The name of the created mixin should be properly sanitized based on the regulations set by the parser of Sass. The conversion of this feature is shown in Example \ref{lst_compare:less_selector_as_mixin} and \ref{lst_compare:sass_selector_as_mixin}.\\\\
+### Namespace and mixin guards
 
-\noindent
-\begin{minipage}{\linewidth}
-\begin{multicols}{2}
-\lstinputlisting[style=input,framexbottommargin=18pt, language=Less, caption={Less: Selector as mixin}, label={lst_compare:less_selector_as_mixin}]{examples/differences/mixin_selectors.less}
-\columnbreak
-\lstinputlisting[style=input, language=SCSS, caption={Sass: Selector as mixin}, label={lst_compare:sass_selector_as_mixin}]{examples/differences/mixin_selectors.scss}
-\end{multicols}
-\end{minipage}
+Less implements guards similar to CSS and its @media and @supports conditions instead of control directives as it is in case of Sass. The solution is to convert the guards to an equal representation of *@if statements*. The created control directive should be placed inside of the mixin definition encasing its content in both the namespace and mixin guard cases as demonstrated in Example \ref{lst_compare:less_guards} and \ref{lst_compare:sass_guards}. In case of namespace guards, all of the mixin definitions placed inside of the namespace should inherit the created control directive.
 
-\noindent
-\begin{minipage}{\linewidth}
-\lstinputlisting[style=top, language=Less, caption={Less: Namespacing}, label={lst_compare:less_namespacing}]{examples/differences/mixin_namespacing.less}
-\end{minipage}
+```less
+#namespace when (@mode=huge) {
+  .mixin() {
+    // body
+  }
+}
+```
+<p style="text-align: center;">Example 1.27. Less: Namespace and mixin gurads</p>
 
-\noindent
-\begin{minipage}{\linewidth}
-\lstinputlisting[style=output, language=SCSS, caption={Sass: Namespacing}, label={lst_compare:sass_namespacing}]{examples/differences/mixin_namespacing.scss}
-\end{minipage}
+```scss
+@mixin __id__namespace__class__mixin() {
+  @if $mode == huge {
+    // body
+  }
+}
+```
+<p style="text-align: center;">Example 1.28. Sass: Namespace and mixin gurads</p>
 
-\subsubsection{Namespaces}
-Selectors in Less can behave like mixins and they can also be nested. Hence, Less offers a~way to organize the defined mixins using the \emph{namespacing} feature. Sass cannot organize its mixin definitions in such means. The solution is to copy the mixin definition and place it outside the namespace. The identifier of the copied mixin should reflect the namespacing structure as shown in Example \ref{lst_compare:less_namespacing} and \ref{lst_compare:sass_namespacing}.
+### Important keyword
 
-\subsubsection{Namespace and mixin guards}
-Less implements guards similar to CSS and its @media and @supports conditions instead of control directives as it is in case of Sass. The solution is to convert the guards to an~equal representation of \emph{@if statements}. The created control directive should be placed inside of the mixin definition encasing its content in both the namespace and mixin guard cases as demonstrated in Example \ref{lst_compare:less_guards} and \ref{lst_compare:sass_guards}. In case of namespace guards, all of the mixin definitions placed inside of the namespace should inherit the created control directive.
+Less implements a shorthand for marking all property values defined in a particular mixin as `!important`. There is no language construct in Sass that would make this feature possible to reproduce. However, it can be solved by creating an extra parameter called `$__l2s__important` with a default value set to `null` as shown in Example 1.29 and 1.30. In order to keep the converted Sass code as clean as possible, this extra parameter should be added only to mixins that are called with the `important` keyword.
 
-\noindent
-\begin{minipage}{\linewidth}
-\lstinputlisting[style=top, language=Less, caption={Less: Namespace and mixin gurads}, label={lst_compare:less_guards}]{examples/differences/mixin_guards.less}
-\end{minipage}
+```less
+.foo() {
+  color: #fff;
+}
+.important {
+  .foo() !important;
+}
+```
+<p style="text-align: center;">Example 1.29. Less: The !important keyword</p>
 
-\noindent
-\begin{minipage}{\linewidth}
-\lstinputlisting[style=output, language=SCSS, caption={Sass: Namespace and mixin gurads}, label={lst_compare:sass_guards}]{examples/differences/mixin_guards.scss}
-\end{minipage}
+```scss
+@mixin class_foo ($__l2s__important: null) {
+  color: #fff #{$__l2s__important};
+}
+.important {
+  @include class_foo($__l2s__important: !important);
+}
+```
+<p style="text-align: center;">Example 1.30. Sass: The !important keyword</p>
 
-\subsubsection{Important keyword}
-Less implements a~shorthand for marking all property values defined in a~particular mixin as \verb|!important|. There is no language construct in Sass that would make this feature possible to reproduce. However, it can be solved by creating an~extra parameter called \verb|$__l2s__important| with a~default value set to \verb|null| as shown in Example \ref{lst_compare:less_mixin_important} and \ref{lst_compare:sass_mixin_important}. In order to keep the converted Sass code as clean as possible, this extra parameter should be added only to mixins that are called with the \verb|!important| keyword.
+### Parametric mixins
 
-\noindent
-\begin{minipage}{\linewidth}
-\lstinputlisting[style=input,language=Less, caption={Less: The !important keyword}, label={lst_compare:less_mixin_important}]{examples/differences/mixin_important.less}
-\end{minipage}
+To create an equal representation of parametric mixins, **enumeration** will be used. Fusion cannot be applied in this case because the arguments can be set with default values. In addition, each mixin can specify a different value for the same argument. To resolve the naming of the parametric mixins, each of the converted mixin should be provided with a serial number appended to its name as seen in Example 1.32, which is the equal Sass representation of Example 1.31.
 
-\noindent
-\begin{minipage}{\linewidth}
-\lstinputlisting[style=top, belowskip=0em,language=SCSS, caption={Sass: The !important keyword}, label={lst_compare:sass_mixin_important}]{examples/differences/mixin_important.scss}
-\end{minipage}
+```less
+.mixin(@color; @value: uppercase) {
+  // body
+}
+.mixin(@color; @value: 2; @margin: 2) {
+  // body
+}
+.selector {
+  .mixin(#008000);
+}
+```
+<p style="text-align: center;">Example 1.31. Less: Parametric mixins</p>
 
-\subsubsection{Parametric mixins}
-To create an~equal representation of parametric mixins, \textbf{enumeration} will be used. Fusion cannot be applied in this case because the arguments can be set with default values. In addition, each mixin can specify a~different value for the same argument. To resolve the naming of the parametric mixins, each of the converted mixin should be provided with a~serial number appended to its name as seen in Example \ref{lst_compare:sass_mixin_parametric}, which is the equal Sass representation of Example \ref{lst_compare:less_mixin_parametric}.
+```scss
+@mixin __class__mixin__1($color, $value: uppercase) {
+  // body
+}
+@mixin __class__mixin__2($color; $value: 2; $margin: 2) {
+  // body
+}
+.selector {
+  @include __class__mixin__1(#008000);
+  @include __class__mixin__2(#008000);
+}
+```
+<p style="text-align: center;">Example 1.32. Sass: Parametric mixins</p>
 
-\noindent
-\begin{minipage}{\linewidth}
-\lstinputlisting[style=input, language=Less, caption={Less: Parametric mixins}, label={lst_compare:less_mixin_parametric}]{examples/differences/mixin_parametric.less}
-\end{minipage}
+**@arguments variable** The `@argument` variable has a special meaning inside Less mixins. It contains all the arguments passed to it, when it was called. Sass does not implement such a special variable, thus it needs to be created by the converter. It should create the variable `$arguments` that will have a simple list containing all the parameters specified in the mixin definition as shown in Example 1.33.
 
-\noindent
-\begin{minipage}{\linewidth}
-\lstinputlisting[style=output, language=SCSS, caption={Sass: Parametric mixins}, label={lst_compare:sass_mixin_parametric}]{examples/differences/mixin_parametric.scss}
-\end{minipage}
+```scss
+@mixin class_box-shadow($x: 0, $y: 0, $blur: 1px, $color: #000) {
+  $arguments: ($x, $y, $blur, $color);
+  // body
+}
+```
+<p style="text-align: center;">Example 1.33. Sass: @arguments variable</p>
 
-\paragraph{@arguments variable}
-The \verb|@argument| variable has a~special meaning inside Less mixins. It contains all the arguments passed to it, when it was called. Sass does not implement such a~special variable, thus it needs to be created by the converter. It should create the variable \verb|$arguments| that will have a~simple list containing all the parameters specified in the mixin definition as shown in Example \ref{lst_compare:sass_mixin_arguments}.
+**Pattern matching** In Less, different types of mixins exist and all possess a particular behaviour. One of those is pattern matching. This feature can be seen as an abstraction of a hypothetical switch directive demonstrated in Example 1.34. The converter should identify the mixins implementing this feature and apply  the **fusion** approach to merge them into one mixin definition. This feature can be then converted into the *@if-@else if* Sass control directive as shown in Example 1.35. The body of the mixin definition that accepts a wildcard parameter should be placed outside of the created control directive, since it would be always called.
 
-\noindent
-\begin{minipage}{\linewidth}
-\lstinputlisting[style=input, language=SCSS, caption={Sass: @arguments variable}, label={lst_compare:sass_mixin_arguments}]{examples/differences/mixin_arguments.scss}
-\end{minipage}
+```less
+.mixin(dark; @color) {
+  color: darken(@color, 10%);
+}
+.mixin(light; @color) {
+  color: lighten(@color, 10%);
+}
+.mixin(@_; @color) {
+  display: block;
+}
 
-\noindent
-\begin{minipage}{\linewidth}
-\lstinputlisting[style=output, language=SCSS, caption={Sass: Pattern matching}, label={lst_compare:sass_mixin_pattern_matching}]{examples/differences/mixin_pattern_matching.scss}
-\end{minipage}
+@switch: light;
+.class {
+  .mixin(@switch; #888);
+}
+```
+<p style="text-align: center;">Example 1.34. Less: Pattern matching</p>
 
-\paragraph{Pattern matching}
-In Less, different types of mixins exist and all possess a~particular behaviour. One of those is pattern matching. This feature can be seen as an~abstraction of a~hypothetical switch directive demonstrated in Example \ref{lst_less:pattern_matching}. The converter should identify the mixins implementing this feature and apply  the \textbf{fusion} approach to merge them into one mixin definition. This feature can be then converted into the \emph{@if-@else if} Sass control directive as shown in Example \ref{lst_compare:sass_mixin_pattern_matching}. The body of the mixin definition that accepts a~wildcard parameter should be placed outside of the created control directive, since it would be always called.
+```scss
+@mixin __class__mixin($switch, $color) {
+  @if $switch == dark {
+    color: darken($color, 10%);
+  } @else if $switch == light {
+    color: lighten($color, 10%);
+  }
 
-\noindent
-\begin{minipage}{\linewidth}
-\lstinputlisting[style=top, language=Less, caption={Less: Nested mixins}, label={lst_compare:less_nested_mixins}]{examples/differences/mixin_nested.less}
-\end{minipage}
+  display: block;
+}
 
-\noindent
-\begin{minipage}{\linewidth}
-\lstinputlisting[style=output, language=SCSS, caption={Sass: Nested mixins}, label={lst_compare:sass_nested_mixins}]{examples/differences/mixin_nested.scss}
-\end{minipage}
+$switch: light;
+.class {
+  @include __class__mixin($switch, #888);
+}
+```
+<p style="text-align: center;">Example 1.35. Sass: Pattern matching</p>
 
-\subsubsection{Nested mixins}
-Nested mixins are syntactic constructs, that are not allowed in Sass. Those constructs should be detached and placed into the context of their parent mixin. The detached mixins can reference variables that are defined in their former parent mixin. In such case, those variables should be imported into the definition body of the detached mixin, as well. In addition, they should also inherit all the parameters of their parent mixin, so they could be called with the same parameters as shown in Example \ref{lst_compare:less_nested_mixins} and \ref{lst_compare:sass_nested_mixins}. That way can we ensure that the detached mixins will have access to the same context as if they were nested. However, the drawback of this method is the redundant code it creates, and thus breaking the DRY principle.
+### Nested mixins
 
-\subsubsection{Mixins as functions}
-All mixins in Less possess a~default behaviour. The variables and mixins defined inside of them are reachable from the caller scope. Due to this feature, it is necessary to modify the way the converter handles the scoping difference. 
+Nested mixins are syntactic constructs, that are not allowed in Sass. Those constructs should be detached and placed into the context of their parent mixin. The detached mixins can reference variables that are defined in their former parent mixin. In such case, those variables should be imported into the definition body of the detached mixin, as well. In addition, they should also inherit all the parameters of their parent mixin, so they could be called with the same parameters as shown in Example 1.36 and 1.37. That way can we ensure that the detached mixins will have access to the same context as if they were nested. However, the drawback of this method is the redundant code it creates, and thus breaking the DRY principle.
 
-If a~variable or a~mixin is not defined in the caller scope, the converter should look first inside of the definition of all mixins being called in the caller scope before moving to the outer scopes. In case the variable definition is found in one of those mixins, a~function directive should be created out of that definition and named after the missing variable. After that, the referenced variable should be replaced by a~function call. The created function, as well as the mixins, can reference to variables defined in the caller scope. In such case the same principle should be applied as in Example \ref{lst_compare:sass_mixin_var_access_2}. The parameter list of the function should be extended by the undefined variables, i.e. the variable \verb|@x| in Example \ref{lst_compare:less_mixin_as_function} and \ref{lst_compare:sass_mixin_as_function}.\\
+```less
+.unlock(@value) { // outer mixin
+  @value: 2 * @value;
+  .doSomething() { // nested mixin
+    declaration: @value;
+  }
+}
+#namespace {
+  .unlock(5); // unlock doSomething mixin
+  .doSomething(); // mixin defined in doSomething became callable
+}
+```
+<p style="text-align: center;">Example 1.36. Less: Nested mixins</p>
 
-\vspace{1em}
-\noindent
-\begin{minipage}{\linewidth}
-\begin{multicols}{2}
-\lstinputlisting[style=input,framexbottommargin=42pt, language=Less, caption={Less: Mixins as functions}, label={lst_compare:less_mixin_as_function}]{examples/differences/mixin_as_function.less}
-\columnbreak
-\lstinputlisting[style=input, language=SCSS, caption={Sass: Mixins as functions}, label={lst_compare:sass_mixin_as_function}]{examples/differences/mixin_as_function.scss}
-\end{multicols}
-\end{minipage}
+```scss
+@mixin __class__unlock($value) {
+  $value: 2 * $value;
+  //body
+}
+@mixin __class__doSomething($value) {
+  $value: 2 * $value;
+  declaration: $value;
+}
+#namespace {
+  @include __class__unlock(5);
+  @include __class__doSomething(5);
+}
+```
+<p style="text-align: center;">Example 1.37. Sass: Nested mixins</p>
 
-\phantomsection \label{subsubsec:detached_ruleset}
-\subsubsection{Passing rulesets to mixins}
-Both in Less and Sass it is possible to pass rulesets to mixins. Less uses detached rulesets, whereas Sass uses content blocks. The main difference is, that Less is able to pass multiple rulesets to a~mixin via parameters, since detached rulesets can be stored in variables as demonstrated in Example \ref{lst_compare:less_detached_ruleset}. On the other hand, Sass does not support rulesets as data type. It can pass only one content block to the mixin, which is accessed via a~special directive inside of that mixin - the \verb|@content| directive as shown in Example \ref{lst_compare:sass_detached_ruleset}.
+### Mixins as functions
 
-Another difference is, that while in Less it is possible to define mixins inside of a~detached ruleset, Sass cannot do the same with its content block. In Less, this feature leads to a~special behaviour of the detached rulesets. Both definition and caller scopes are available to them. If both scopes contain the same variable or mixin, the declaration scope value takes precedence. In addition, by including a~detached ruleset into any other structure (e.g. another ruleset or mixin definition) all its properties (including the defined mixins and variables) will be accessible to the scope the detached ruleset had been included into. Using this feature, it is possible to dynamically call different implementations of the same mixin by calling the detached ruleset in different scopes. Sass cannot call mixins dynamically. Due to these characteristics of detached rulesets, we have not found an~effective way --- which would not break the DRY principles --- to convert this feature into an~equal Sass representation. After consultation with Red Hat, we decided to find an~effective conversion method during the future work on the converter, since they do not use this feature of Less in their projects.\\
+All mixins in Less possess a default behaviour. The variables and mixins defined inside of them are reachable from the caller scope. Due to this feature, it is necessary to modify the way the converter handles the scoping difference. 
 
-\noindent
-\begin{minipage}{\linewidth}
-\begin{multicols}{2}
-\lstinputlisting[style=top,belowskip=0em, language=Less,abovecaptionskip=0.5em, caption={Less: Detached ruleset}, label={lst_compare:less_detached_ruleset}]{examples/differences/detached_ruleset.less}
-\columnbreak
-\lstinputlisting[style=top,belowskip=0em, language=SCSS, abovecaptionskip=0.5em, caption={Sass: Passing content block}, label={lst_compare:sass_detached_ruleset}]{examples/differences/detached_ruleset.scss}
-\end{multicols}
-\end{minipage}
+If a variable or a mixin is not defined in the caller scope, the converter should look first inside of the definition of all mixins being called in the caller scope before moving to the outer scopes. In case the variable definition is found in one of those mixins, a function directive should be created out of that definition and named after the missing variable. After that, the referenced variable should be replaced by a function call. The created function, as well as the mixins, can reference to variables defined in the caller scope. In such case the same principle should be applied as in Example 1.22. The parameter list of the function should be extended by the undefined variables, i.e. the variable `@x` in Example 1.38 and 1.39.
+
+```less
+.mixin() {
+  @width:  100% / @x;
+  // body
+}
+.caller {
+  @x: 3;
+  .mixin();
+  width:  @width;
+}
+```
+<p style="text-align: center;">Example 1.38. Less: Mixins as functions</p>
+
+```scss
+@mixin __class__mixin($x) {
+  $width: 100% / $x;
+  // body
+}
+@function width($x) {
+  @return 100% / $x;
+}
+.caller {
+  $x: 3;
+  @include __class__mixin($x);
+  width: width($x);
+}
+```
+<p style="text-align: center;">Example 1.39. Sass: Mixins as functions</p>
+
+### Passing rulesets to mixins
+
+Both in Less and Sass it is possible to pass rulesets to mixins. Less uses detached rulesets, whereas Sass uses content blocks. The main difference is, that Less is able to pass multiple rulesets to a mixin via parameters, since detached rulesets can be stored in variables as demonstrated in Example 1.40. On the other hand, Sass does not support rulesets as data type. It can pass only one content block to the mixin, which is accessed via a special directive inside of that mixin - the `@content` directive as shown in Example 1.41.
+
+Another difference is, that while in Less it is possible to define mixins inside of a detached ruleset, Sass cannot do the same with its content block. In Less, this feature leads to a~special behaviour of the detached rulesets. Both definition and caller scopes are available to them. If both scopes contain the same variable or mixin, the declaration scope value takes precedence. In addition, by including a detached ruleset into any other structure (e.g. another ruleset or mixin definition) all its properties (including the defined mixins and variables) will be accessible to the scope the detached ruleset had been included into. Using this feature, it is possible to dynamically call different implementations of the same mixin by calling the detached ruleset in different scopes. Sass cannot call mixins dynamically. Due to these characteristics of detached rulesets, we have not found an effective way - which would not break the DRY principles - to convert this feature into an equal Sass representation. After consultation with Red Hat, we decided to find an effective conversion method during the future work on the converter, since they do not use this feature of Less in their projects.
+
+```less
+.apply-to-ie6-only(@content) {
+    @content();
+}
+.apply-to-ie6-only({
+  #logo {
+    color: #fff;
+  }
+});
+```
+<p style="text-align: center;">Example 1.40. Less: Detached ruleset</p>
+
+```scss
+@mixin apply-to-ie6-only {
+    @content;
+}
+@include apply-to-ie6-only {
+  #logo {
+    color: #fff;
+  }
+}
+```
+<p style="text-align: center;">Example 1.41. Sass: Passing content block</p>
 
 \subsection{Import Directive}
 Both stylesheet generators implement the \verb|@import| directive for importing other files that are either CSS or another dynamic stylesheet. However, there are certain restrictions in Sass regarding this feature.
