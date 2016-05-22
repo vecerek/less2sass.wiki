@@ -1,4 +1,4 @@
-The differences between Less and Sass have been studied during the work on my bachelor's thesis proposed by the Czech branch of Red Hat, Inc. The following text is an excerpt from the submitted technical report. The text itself is in the process of conversion from LaTeX to Markdown.
+The differences between Less and Sass have been studied during the work on my bachelor's thesis proposed by the Czech branch of Red Hat, Inc. The following text is an excerpt from the submitted technical report. 
 
 #Difference between Less and Sass
 
