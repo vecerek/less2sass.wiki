@@ -800,16 +800,14 @@ Parent selector reference is available in both languages. They work absolutely t
 
 ## JavaScript Evaluation
 
-Sass is not able to evaluate JavaScript, at all. Hence, the JavaScript code has to be evaluated by the converter and the returned value must be output in the generated Sass code, instead. The equivalent Sass representation of Example \ref{lst_less:javascript_evaluation} can be seen in Example \ref{lst_compare:sass_javascript_evaluation}.
+Sass is not able to evaluate JavaScript, at all. Hence, the JavaScript code has to be evaluated by the converter and the returned value must be output in the generated Sass code, instead. The equivalent Sass representation of Example 1.48 can be seen in Example 1.49.
 
 ```less
 @var: `"hello world".toUpperCase() + '!'`;
 ```
+<p style="text-align: center;">Example 1.48. Less: JavaScript Evaluation</p>
 
-\noindent
-\begin{minipage}{\linewidth}
-\lstinputlisting[style=input, language=SCSS, caption={Sass: Parent selector}, label={lst_compare:sass_javascript_evaluation}]{examples/differences/javascript_evaluation.scss}
-\end{minipage}
 ```scss
 $var: "HELLO WORLD!";
 ```
+<p style="text-align: center;">Example 1.49. Sass: JavaScript Evaluation</p>
