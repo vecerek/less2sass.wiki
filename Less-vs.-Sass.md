@@ -146,82 +146,162 @@ $var: $a;
 ```
 <p style="text-align: center;">Example 1.8. Sass: Lazy loading solution</p>
 
-\subsection{Extend}
-There is a~syntax-related difference in the way the \verb|extend| feature is used in the languages being compared. While in Less, it is used like a~CSS placeholder, in Sass this feature is represented by a~standalone directive. Less presents two ways to use the extend:
-\begin{itemize}
-\item attached to a~selector - it is possible to use multiple extends following each other,
-\item inside a~ruleset - however, still being attached to the parent selector (\verb|&| symbol) as seen in Example \ref{lst_less:extend_use_case}.
-\end{itemize}
-On the other hand, Sass uses the directive always inside of a~ruleset. If there are multiple attached extends to a~selector, Sass would place all of them inside of the ruleset.
+## Extend
 
-\subsubsection{Exact matching}
-By default, Less looks for exact match between selectors when applying its extend feature. However, it will match selectors regardless of containing single quotes, double quotes, or no quotes as shown in Example \ref{lst_compare:extend_exact_match}.
+There is a syntax-related difference in the way the `extend` feature is used in the languages being compared. While in Less, it is used like a CSS placeholder, in Sass this feature is represented by a standalone directive. Less presents two ways to use the extend:
 
-\noindent
-\begin{minipage}{\linewidth}
-\lstinputlisting[style=input, language=Less, caption={Less: Extend only exact matching selectors}, label={lst_compare:extend_exact_match}]{examples/differences/extend_exact_matching.txt}
-\end{minipage}
+- attached to a selector - it is possible to use multiple extends following each other,
+- inside a ruleset - however, still being attached to the parent selector (`&` symbol) as seen in Example 1.9.
 
-Sass, on the other hand, understands the logic behind CSS selectors and is able to tell, whether two selectors are equal, even if the match is not exact. To create an~equivalent Sass representation for such situations --- also seen in Example \ref{lst_less:extend_exact_match} --- it is necessary to remove the affected extends from the Sass code as shown in Example \ref{lst_sass:extend_exact_match}.
+On the other hand, Sass uses the directive always inside of a ruleset. If there are multiple attached extends to a selector, Sass would place all of them inside of the ruleset.
 
-\noindent
-\begin{minipage}{\linewidth}
-\lstinputlisting[style=input, language=Less, caption={Less: Exact match not found}, label={lst_less:extend_exact_match}]{examples/differences/extend_exact_matching.less}
-\end{minipage}
+```less
+// animals.less
+.animal {
+  background-color: black;
+  color: white;
+}
+.bear {
+  &:extend(.animal);
+  background-color: brown;
+}
+```
+<p style="text-align: center;">Example 1.9. Less: Extend inside ruleset</p>
 
-\noindent
-\begin{minipage}{\linewidth}
-\lstinputlisting[style=top, belowskip=0em, language=SCSS, caption={Sass: Exact match not found}, label={lst_sass:extend_exact_match}]{examples/differences/extend_exact_matching.scss}
-\end{minipage}
+### Exact matching
 
-\subsubsection{Multiple extended selectors}
-In Less, each member of a~selector list can have one or multiple \emph{extend} pseudo-classes attached to it. Since Sass does not support such a~language construct, it is needed to refactor such a~list of selectors to achieve equal CSS output. It can be achieved by segragating the list of selectors into separate declaration rules of those selectors that have at least one extend pseudo-class attached to it. All extends should be put inside the ruleset. To the remaining list of selectors --- even if it is empty --- a~placeholder selector (see Section \ref{ch:placeholder_selectors}) should be appended. Afterwards, the created placeholder selector should extend all the segregated selectors, as demonstrated in Example \ref{lst_less:extend_multiple_selectors} and \ref{lst_sass:extend_multiple_selectors}.
+By default, Less looks for exact match between selectors when applying its extend feature. However, it will match selectors regardless of containing single quotes, double quotes, or no quotes as shown in Example 1.10.
 
-\noindent
-\begin{minipage}{\linewidth}
-\lstinputlisting[style=input, language=Less, caption={Less: Multiple extended selectors}, label={lst_less:extend_multiple_selectors}]{examples/differences/extend_multiple_selectors.less}
-\end{minipage}
+```
+// the following extends will not match the specified selectors
+:extend(a:hover:visited)        => a:visited:hover
+:extend(.class)                 => *.class
+:extend(:nth-child(n+3))        => :nth-child(1n+3)
 
-\noindent
-\begin{minipage}{\linewidth}
-\lstinputlisting[style=output, language=SCSS, caption={Sass: Multiple extended selectors}, label={lst_sass:extend_multiple_selectors}]{examples/differences/extend_multiple_selectors.scss}
-\end{minipage}
+// however, the following extend will match all the specified selectors
+:extend([title='identifier'])   => [title='identifier'], 
+                                   [title="identifier"],
+                                   [title=identifier]
+```
+<p style="text-align: center;">Example 1.10. Less: Extend only exact matching selectors</p>
 
-\paragraph{Placeholder selector}
-Note that placeholder selector names must start with the \verb|%| character which cannot be followed by the \verb|#| nor \verb|.| characters. In addition to these, it cannot contain a~\verb|*| nor whitespace characters. All other characters also accepted by selectors can be used when generating placeholder names.
+Sass, on the other hand, understands the logic behind CSS selectors and is able to tell, whether two selectors are equal, even if the match is not exact. To create an equivalent Sass representation for such situations - also seen in Example 1.11 - it is necessary to remove the affected extends from the Sass code as shown in Example 1.12.
 
-\subsubsection{Extending nested selectors}
-Less is able to match and extend nested selectors, as opposed to Sass. In order to create the equal representation of this feature, a~new placeholder selector should be created and used to extend the nested selector. The ruleset of the nested selector should be copied into the placeholder selector as seen in Example \ref{lst_sass:extend_nested_selectors}. 
+```less
+.a.class {
+  color: blue;
+}
+.test:extend(.class) {} // this will NOT match the selector above
+```
+<p style="text-align: center;">Example 1.11. Less: Exact match not found</p>
 
-The placeholder name should be generated out of the selector list having the aforementioned rules in mind. The prohibited characters should be escaped by replacing them with a~chosen sequence of characters. This cannot lead to naming collisions, since placeholders are not specified by Less.
+```scss
+.a.class {
+  color: blue;
+}
+.test {} // extend should be removed, not an exact match
+```
+<p style="text-align: center;">Example 1.12. Sass: Exact match not found</p>
 
-\noindent
-\begin{minipage}{\linewidth}
-\lstinputlisting[style=input, language=SCSS, caption={Sass: Extending nested selectors}, label={lst_sass:extend_nested_selectors}]{examples/differences/extend_nested_selectors.scss}
-\end{minipage}
+### Multiple extended selectors
 
-\subsubsection{Extend inside @media rulesets}
-Based on the language feature specification of both languages, this feature should work the same way. However, we found a~case, where Sass fails its defined behaviour. According to the Sass language specification, the use of \emph{@extend} within \emph{@media} (or other CSS directives) may only extend selectors that appear within the same directive block. However, if the referenced selector by the @extend is also present in the outer scope, it fails applying the @extend rule and throws an~error message as demonstarted by Example \ref{lst_sass:extend_inside_directives} and \ref{lst_sass:extend_inside_directives_error_msg}.
+In Less, each member of a selector list can have one or multiple *extend* pseudo-classes attached to it. Since Sass does not support such a language construct, it is needed to refactor such a list of selectors to achieve equal CSS output. It can be achieved by segregating the list of selectors into separate declaration rules of those selectors that have at least one extend pseudo-class attached to it. All extends should be put inside the ruleset. To the remaining list of selectors - even if it is empty - a placeholder selector should be appended. Afterwards, the created placeholder selector should extend all the segregated selectors, as demonstrated in Example 1.13 and 1.14.
 
-The raised error can be solved by creating a~placeholder selector just like in the example above and reference it instead of the original selector. The newly created placeholder will not be present in the outer scope, thereby not leading to the same problem. 
+```less
+.big-division:extend(.division),
+.big-bag,
+.big-bucket:extend(.bag):extend(.bucket) {
+  // body
+}
+```
+<p style="text-align: center;">Example 1.13. Less: Multiple extended selectors</p>
 
-\noindent
-\begin{minipage}{\linewidth}
-\lstinputlisting[style=top, language=SCSS, caption={Sass: Extend inside directives}, label={lst_sass:extend_inside_directives}]{examples/sass/extend_inside_directives.scss}
-\end{minipage}
+```scss
+.big-division {
+    @extend .division;
+    @extend %_.big-bag;
+}
+.big-bucket {
+    @extend .bag;
+    @extend .bucket;
+    @extend %_.big-bag;
+}
+.big-bag, %_.big-bag {
+  // body
+}
+```
+<p style="text-align: center;">Example 1.14. Sass: Multiple extended selectors</p>
 
-\noindent
-\begin{minipage}{\linewidth}
-\lstinputlisting[style=output, caption={Output: Extend inside directives}, label={lst_sass:extend_inside_directives_error_msg}]{examples/sass/extend_inside_directives_error_msg.txt}
-\end{minipage}
+**Placeholder selector** Note that placeholder selector names must start with the `%` character which cannot be followed by the `#` nor `.` characters. In addition to these, it cannot contain a `*` nor whitespace characters. All other characters also accepted by selectors can be used when generating placeholder names.
 
-The error has been reported to the core contributors of Sass and can be found in the issue tracker of the repository\footnote{\url{https://github.com/sass/sass/issues/2058}}.
+### Extending nested selectors
 
-\subsubsection{Extend ``all''}
-In Less, extend can take an~optional parameter --- the keyword ``all''. When it is applied, the extend modifies its behaviour and starts to act exactly like the @extend diretive of Sass by matching the selector as part of another selector as shown in Example \ref{lst_less:extend_all}.
+Less is able to match and extend nested selectors, as opposed to Sass. In order to create the equal representation of this feature, a new placeholder selector should be created and used to extend the nested selector. The ruleset of the nested selector should be copied into the placeholder selector as seen in Example 1.15. 
 
-\subsubsection{Duplication detection}
-Sass implements the selector duplication detection feature. When merging selectors, \emph{@extend} is smart enough to avoid unnecessary duplication, i.e.~\emph{.seriousError.seriousError} gets translated to \emph{.seriousError}. In addition, it will not produce selectors that cannot match anything, like \emph{\#main\#footer}. On the other hand, Less has no duplication detection implemented. Despite the possibly different CSS being generated because of the lack of duplication detection, the equivalence of the stylesheet generators is unaffected.
+The placeholder name should be generated out of the selector list having the aforementioned rules in mind. The prohibited characters should be escaped by replacing them with a chosen sequence of characters. This cannot lead to naming collisions, since placeholders are not specified by Less.
+
+```scss
+* #a .class {
+  color: blue;
+}
+%__uni__s#a__s.class {
+  // placeholder name generated from the selector list
+  color: blue;
+}
+a {
+  @extend %__uni__s__#a__s.class;
+}
+```
+<p style="text-align: center;">Example 1.15. Sass: Extending nested selectors</p>
+
+### Extend inside @media rulesets
+
+Based on the language feature specification of both languages, this feature should work the same way. However, we found a case, where Sass fails its defined behaviour. According to the Sass language specification, the use of *@extend* within *@media* (or other CSS directives) may only extend selectors that appear within the same directive block. However, if the referenced selector by the @extend is also present in the outer scope, it fails applying the @extend rule and throws an error message as demonstrated by Example 1.16 and 1.17.
+
+The raised error can be solved by creating a placeholder selector just like in the example above and reference it instead of the original selector. The newly created placeholder will not be present in the outer scope, thereby not leading to the same problem. 
+
+```scss
+@media print {
+  .selector { // this should be matched - it is in the same directive
+    color: black;
+  }
+  .screenClass{
+    @extend .selector; // extend inside media
+  }
+}
+.selector { // ruleset on top of style sheet - extend should ignore it
+  color: red;
+}
+```
+<p style="text-align: center;">Example 1.16. Sass: Extend inside directives</p>
+
+```
+You may not @extend an outer selector from within @media.
+You may only @extend selectors within the same directive.
+From "@extend .selector" on line 6.
+```
+<p style="text-align: center;">Example 1.17. Output: Extend inside directives</p>
+
+The error has been reported to the core contributors of Sass and can be found in the [issue tracker](https://github.com/sass/sass/issues/2058) of the repository.
+
+### Extend "all"
+
+In Less, extend can take an optional parameter --- the keyword "all". When it is applied, the extend modifies its behaviour and starts to act exactly like the @extend diretive of Sass by matching the selector as part of another selector as shown in Example 1.18.
+
+```less
+// extend_all.less
+.a.b.test,
+.test.c {
+  color: orange;
+}
+
+.replacement:extend(.test all) {}
+```
+<p style="text-align: center;">Example 1.18. Less: Extend all</p>
+
+### Duplication detection
+
+Sass implements the selector duplication detection feature. When merging selectors, *@extend* is smart enough to avoid unnecessary duplication, i.e. `.seriousError.seriousError` gets translated to `.seriousError`. In addition, it will not produce selectors that cannot match anything, like `#main#footer`. On the other hand, Less has no duplication detection implemented. Despite the possibly different CSS being generated because of the lack of duplication detection, the equivalence of the stylesheet generators is unaffected.
 
 \subsection{Mixins}
 There is a~significant difference in the syntax of mixins as language constructs. In Less, all selectors are implicitly perceived as mixin definitions. On the contrary, Sass defines its own syntax for defining mixins.
