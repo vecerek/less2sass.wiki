@@ -1,6 +1,6 @@
 The differences between Less and Sass have been studied during the work on my bachelor's thesis proposed by the Czech branch of Red Hat, Inc. The following text is an excerpt from the submitted technical report. 
 
-#Difference between Less and Sass
+# Difference between Less and Sass
 
 In this section, we will explore all the syntactic and semantic differences between Less and Sass that we were able to uncover during our studies of these languages. It will also describe the solutions we proposed to overcome those differences and thus create equivalent Sass representation of Less-specific features. 
 
@@ -11,7 +11,7 @@ First, in order to have a~solid ground for sound transformations between Less an
 
 In the following sections, we explain the syntactic and semantic differences between Less and Sass. Furthermore, we describe how to convert each of the introduced Less language features into its equivalent Sass representation. Examples of the conversion methods will also be provided.
 
-##Variables
+## Variables
 
 The syntactic difference in declaring variables is the leading symbol used for indicating a~variable. In Less, it is the `@` symbol, whereas in Sass it is the `$` sign. Another difference can be found in the naming rules of variables. Sass treats the dash (`-`) and underscore (`_`) in the names of variables and mixins as interchangeable.
 
@@ -35,11 +35,11 @@ $variable: unquote(".bucket");
 ```
 <p style="text-align: center;">Example 1.2. Sass: Variable storing class identifier</p>
 
-###Variable defaults
+### Variable defaults
 
 Sass offers its users a~way to assign values to variables in case they had not been set by applying the `!default` flag just after the assignment.
 
-###Variable interpolation
+### Variable interpolation
 
 The syntactic difference of this feature can be also seen in Example 1.1 and 1.2. Regarding the semantic difference, Sass does not support dynamic imports and variable names. Hence, the variable interpolation cannot be used in **@import statements** and **variable names**. However, there is a~solution for the latter incompatibility. The global scope should create a **map of variables** consisting of the variables defined inside of it using their **names** as keys and their **references** as values. All other scopes should create their own **local copy** of that global variable rewritten by the **merged map** of the global and local variable maps as shown in Example 1.4, which is the equal representation of the Less code shown in Example 1.3.
 
@@ -68,7 +68,7 @@ $__l2s__vv: ();
 ```
 <p style="text-align: center;">Example 1.4. Sass: Variable variables</p>
 
-###Variable naming
+### Variable naming
 
 As earlier mentioned, the *dash* and *underscore* characters are treated the same way in variable, mixin and function identifiers by Sass. To avoid possible naming collision, the identifiers containing at least one of those characters need to be properly distinguished. In our opinion, the most straigth-forward solution is to double the first occurrence of either the dash or the underscore character. It is important to choose only one of the interchangable characters, otherwise the possibility of naming collision would remain as shown in Example 1.5.
 
@@ -83,7 +83,7 @@ As earlier mentioned, the *dash* and *underscore* characters are treated the sam
 ```
 <p style="text-align: center;">Example 1.5. Naming collision avoidance</p>
 
-##Data Types
+## Data Types
 
 Both languages support the following main data types:
 
@@ -94,7 +94,7 @@ Both languages support the following main data types:
 
 However, on both sides there are either unsupported or nondifferentiated data types present. For instance, Less does not differentiate `boolean` and `null` types from unquoted strings and it also does not support `map` values. On the other hand, the ability to store rulesets in variables is missing from Sass, where the CSS property values, such as **Unicode ranges** and **!important** declarations are not differentiated from unquoted strings. Less implements an individual prototype to distinguish the Unicode range from other values.
 
-###Numbers
+### Numbers
 There is a significant difference with respect to how Less and Sass handle units and number operations.
 
 Sass supports unit-based arithmetic. Additionally, Sass implements conversion tables so that any comparable units can be combined. This means, that Sass does not operate on numbers with incompatible units and two numbers with the same unit that are multiplied together produce square units resulting in invalid CSS value as shown in Example 1.6. Sass throws an error on attempt to use such a value. 
